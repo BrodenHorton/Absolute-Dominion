@@ -41,7 +41,10 @@ public class HandView : MonoBehaviour
     private readonly List<HandCard> cards = new List<HandCard>();
     private bool isHovered;
 
-    /// <summary>Raised with a card's position in the hand when the player drops it on the field.</summary>
+    /// <summary>
+    /// Raised with a card's id when the player drops it on the field. The card waits there until it is
+    /// removed from the hand or returned to it.
+    /// </summary>
     public event Action<int> CardDroppedOnField;
 
     /// <summary>Raised when the player right-clicks a face-up card from this hand, including after it has been played.</summary>
@@ -57,10 +60,14 @@ public class HandView : MonoBehaviour
     }
 
     /// <summary>Adds a face-up card that can be pointed at to read it.</summary>
-    public void AddCard(CardData card)
+    public void AddCard(int id, CardData card)
     {
         RectTransform face = CreateFace(card);
-        if (face != null) Add(face, true).RightClicked += () => CardRightClicked?.Invoke(card);
+        if (face == null) return;
+
+        HandCard added = Add(face, true);
+        added.Id = id;
+        added.RightClicked += () => CardRightClicked?.Invoke(card);
     }
 
     /// <summary>Adds a face-down card.</summary>
@@ -76,6 +83,25 @@ public class HandView : MonoBehaviour
         cards.RemoveAt(index);
         ArrangeFan();
         return card;
+    }
+
+    /// <summary>Takes a face-down card out of the hand and turns it face up where it was.</summary>
+    public HandCard RevealCard(int index, CardData card)
+    {
+        HandCard hidden = RemoveCard(index);
+        HandCard revealed = HandCard.Create(transform, CreateFace(card), hidden.transform.localPosition, false);
+        revealed.transform.localRotation = hidden.transform.localRotation;
+        revealed.transform.localScale = hidden.transform.localScale;
+        revealed.RightClicked += () => CardRightClicked?.Invoke(card);
+        Destroy(hidden.gameObject);
+        return revealed;
+    }
+
+    /// <summary>Sends a card that was dropped on the field, but not played, back to its place in the fan.</summary>
+    public void ReturnCard(int id)
+    {
+        HandCard card = cards.Find(held => held.Id == id);
+        if (card != null) card.StopWaiting();
     }
 
     /// <summary>Makes a face-up copy of a card. Returns null when it has no prefab.</summary>
@@ -111,12 +137,15 @@ public class HandView : MonoBehaviour
         return card;
     }
 
-    // A card that is not played stays in the list, so it glides back to its place in the fan.
+    // A card dropped anywhere else glides back to its place in the fan.
     private void OnCardDropped(HandCard card, PointerEventData eventData)
     {
         bool isOnField = fieldAreas.Exists(area =>
             RectTransformUtility.RectangleContainsScreenPoint(area, eventData.position, eventData.pressEventCamera));
-        if (isOnField) CardDroppedOnField?.Invoke(cards.IndexOf(card));
+        if (!isOnField) return;
+
+        card.WaitWhereDropped();
+        CardDroppedOnField?.Invoke(card.Id);
     }
 
     // Spreads the cards along the top of a large circle so the hand curves and stays centered.

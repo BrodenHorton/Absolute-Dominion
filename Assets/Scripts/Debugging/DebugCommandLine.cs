@@ -216,7 +216,7 @@ public class DebugCommandLine : MonoBehaviour
     {
         if (words.Length != 2 || !int.TryParse(words[1], out int value) || value < 0 || value > PlayerState.MaxMana)
             return Error($"Usage: {ManaUsage}");
-        if (game.Player == null) return Error("The game has not started.");
+        if (!game.HasStarted) return Error("The game has not started.");
 
         game.SetPlayerMana(value);
         return $"Player mana set to {value}.";

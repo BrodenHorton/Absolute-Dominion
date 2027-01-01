@@ -6,8 +6,8 @@ using UnityEngine.EventSystems;
 /// One card in a hand. This object keeps its place in the fan while the card drawn inside it
 /// rises to be read. Both catch the pointer while the card is raised: the card so its whole
 /// face responds, and the resting place so the card never flickers by moving off the pointer.
-/// Only a playable card glows and can be dragged. It follows the pointer, and glides back to its
-/// place unless it is played. A right click reports the card, in the hand or on the board.
+/// On the board the card stays in its slot. Only a playable card, or a creature that can attack, glows and can be dragged. It follows the pointer, and glides back to its
+/// place unless it is played. A card dropped on the field waits there for the server's answer. A right click reports the card, in the hand or on the board.
 /// </summary>
 public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler, IPointerExitHandler, IPointerClickHandler,
     IInitializePotentialDragHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
@@ -31,14 +31,19 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
     private bool isPointedAt;
     private Vector2 dragPosition;
     private bool isPlayable;
+    private bool isOnBoard;
     private bool isDragged;
     private bool isReturning;
+    private bool isWaiting; // Dropped on the field, until the server answers.
 
     /// <summary>Raised when the player lets go of this card after dragging it.</summary>
     public event Action<HandCard, PointerEventData> Dropped;
 
     /// <summary>Raised when the player right-clicks this card, including after it has been played.</summary>
     public event Action RightClicked;
+
+    /// <summary>The server's id for this card. Not set for face-down cards.</summary>
+    public int Id { get; set; }
 
     public bool IsPointedAt => isPointedAt;
     public Vector2 Size => visual.rect.size;
@@ -110,9 +115,9 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
 
     // Other cards stay down while one is dragged across them. The move handler lets a card rise
     // once the drag ends, if the pointer is already over it.
-    public void OnPointerEnter(PointerEventData eventData) => isPointedAt = !eventData.dragging;
+    public void OnPointerEnter(PointerEventData eventData) => isPointedAt = !eventData.dragging && !isWaiting;
 
-    public void OnPointerMove(PointerEventData eventData) => isPointedAt = !eventData.dragging;
+    public void OnPointerMove(PointerEventData eventData) => isPointedAt = !eventData.dragging && !isWaiting;
 
     public void OnPointerExit(PointerEventData eventData) => isPointedAt = false;
 
@@ -124,7 +129,7 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
     // Clearing the drag target stops the event system from ever starting the drag.
     public void OnInitializePotentialDrag(PointerEventData eventData)
     {
-        if (!isPlayable || eventData.button != PointerEventData.InputButton.Left) eventData.pointerDrag = null;
+        if (!isPlayable || isWaiting || eventData.button != PointerEventData.InputButton.Left) eventData.pointerDrag = null;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -151,6 +156,12 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
         Dropped?.Invoke(this, eventData);
     }
 
+    /// <summary>Keeps the card where it was just dropped, until it is played or StopWaiting is called.</summary>
+    public void WaitWhereDropped() => isWaiting = true;
+
+    /// <summary>Lets the card glide back to its place in the hand.</summary>
+    public void StopWaiting() => isWaiting = false;
+
     private void FollowPointer(PointerEventData eventData)
     {
         var hand = (RectTransform)transform.parent;
@@ -175,11 +186,15 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
 
     /// <summary>
     /// Takes the card out of the hand and glides it from where it is now drawn into a slot on the
-    /// board, sized to fit. It no longer rises or drags, and only responds to right clicks.
+    /// board, sized to fit. It no longer rises, and responds only to right clicks until it is made
+    /// playable again. Clears everything listening for it to be dropped.
     /// </summary>
     public void MoveToSlot(RectTransform slot)
     {
         Dropped = null;
+        isWaiting = false;
+        isReturning = false;
+        isOnBoard = true;
         SetPlayable(false);
         foreach (var image in GetComponentsInChildren<UnityEngine.UI.Image>()) image.raycastTarget = false;
         GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
@@ -194,7 +209,6 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
         {
             visualRaycaster.enabled = false;
             visualCanvas.overrideSorting = false;
-            visualCanvas = null;
         }
 
         transform.SetParent(slot, false);
@@ -213,18 +227,32 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
 
     private void Update()
     {
-        Vector3 position = isDragged ? new Vector3(dragPosition.x, dragPosition.y, restingPosition.z) : restingPosition;
-        Quaternion rotation = isDragged ? Quaternion.identity : restingRotation;
-        float scale = isDragged ? DragScale : restingScale;
+        bool isAtDragPosition = isDragged || isWaiting;
+        Vector3 position = isAtDragPosition ? new Vector3(dragPosition.x, dragPosition.y, restingPosition.z) : restingPosition;
+        Quaternion rotation = isAtDragPosition ? Quaternion.identity : restingRotation;
+        float scale = isAtDragPosition ? DragScale : restingScale;
 
-        float step = 1f - Mathf.Exp(-(isDragged ? HoverSpeed : moveSpeed) * Time.deltaTime);
+        float step = 1f - Mathf.Exp(-(isAtDragPosition ? HoverSpeed : moveSpeed) * Time.deltaTime);
         transform.localPosition = Vector3.Lerp(transform.localPosition, position, step);
         transform.localRotation = Quaternion.Slerp(transform.localRotation, rotation, step);
         transform.localScale = Vector3.Lerp(transform.localScale, Vector3.one * scale, step);
 
-        if (isReturning && (transform.localPosition - restingPosition).sqrMagnitude < 1f) isReturning = false;
+        if (isReturning && !isWaiting && (transform.localPosition - restingPosition).sqrMagnitude < 1f) isReturning = false;
 
-        if (visualCanvas != null) UpdatePreview(1f - Mathf.Exp(-HoverSpeed * Time.deltaTime));
+        if (visualCanvas != null) UpdateCanvas();
+    }
+
+    private void UpdateCanvas()
+    {
+        if (!isOnBoard)
+        {
+            UpdatePreview(1f - Mathf.Exp(-HoverSpeed * Time.deltaTime));
+            return;
+        }
+
+        // Dragged over the other slots, until it is back in its own.
+        visualCanvas.overrideSorting = isDragged || isReturning;
+        if (visualCanvas.overrideSorting) visualCanvas.sortingOrder = PreviewSortingOrder;
     }
 
     private void UpdatePreview(float step)
