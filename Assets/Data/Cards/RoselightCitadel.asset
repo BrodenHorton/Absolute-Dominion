@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea3b95b328431d4b9ed8f904858482f, type: 3}
+  m_Name: RoselightCitadel
+  m_EditorClassIdentifier: Assembly-CSharp::DomainCardData
+  domainName: Roselight Citadel
+  manaCost: 5
+  splashArt: {fileID: 21300000, guid: 53f3fb61f283f9345a717db5e9e2fbde, type: 3}
+  domainIcon: {fileID: 21300000, guid: 10d4af72fea43fd47abf4d30a672c07f, type: 3}
