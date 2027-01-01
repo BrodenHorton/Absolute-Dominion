@@ -754,6 +754,8 @@ MonoBehaviour:
   manaCostText: {fileID: 8144495905244577995}
   attackText: {fileID: 9053115139980156638}
   healthText: {fileID: 5835858072237918019}
+  raisedStatColor: {r: 0.3, g: 1, b: 0.35, a: 1}
+  loweredStatColor: {r: 1, g: 0.2, b: 0.2, a: 1}
 --- !u!1 &5511898015008826341
 GameObject:
   m_ObjectHideFlags: 0

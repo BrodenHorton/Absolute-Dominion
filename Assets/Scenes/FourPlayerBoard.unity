@@ -806,6 +806,7 @@ GameObject:
   m_Component:
   - component: {fileID: 88397100}
   - component: {fileID: 88397101}
+  - component: {fileID: 88397102}
   m_Layer: 5
   m_Name: DefenderSide
   m_TagString: Untagged
@@ -865,6 +866,18 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &88397102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 88397099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c03305ec46c77af4db37b7b64ddd2a29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DefenderView
 --- !u!1 &91543967
 GameObject:
   m_ObjectHideFlags: 0
@@ -1954,6 +1967,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 226717008}
+  - component: {fileID: 226717009}
   m_Layer: 5
   m_Name: LifeCounter
   m_TagString: Untagged
@@ -1984,6 +1998,19 @@ RectTransform:
   m_AnchoredPosition: {x: 650, y: -468}
   m_SizeDelta: {x: 250, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &226717009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 226717007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36433e0acd8087d4192c64bf132d5358, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LifeView
+  lifeText: {fileID: 219636294}
 --- !u!1 &232589077
 GameObject:
   m_ObjectHideFlags: 0
@@ -3370,6 +3397,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 419278454}
+  - component: {fileID: 419278455}
   m_Layer: 5
   m_Name: LifeCounter
   m_TagString: Untagged
@@ -3400,6 +3428,19 @@ RectTransform:
   m_AnchoredPosition: {x: -570, y: -468}
   m_SizeDelta: {x: 250, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &419278455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 419278453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36433e0acd8087d4192c64bf132d5358, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LifeView
+  lifeText: {fileID: 1074195136}
 --- !u!1 &421102615
 GameObject:
   m_ObjectHideFlags: 0
@@ -6991,6 +7032,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1081082482}
   - component: {fileID: 1081082483}
+  - component: {fileID: 1081082484}
   m_Layer: 5
   m_Name: DefenderSide
   m_TagString: Untagged
@@ -7050,6 +7092,18 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1081082484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1081082481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c03305ec46c77af4db37b7b64ddd2a29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DefenderView
 --- !u!1 &1085603245
 GameObject:
   m_ObjectHideFlags: 0
@@ -10387,6 +10441,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1504331453}
   - component: {fileID: 1504331454}
+  - component: {fileID: 1504331455}
   m_Layer: 5
   m_Name: DefenderSide
   m_TagString: Untagged
@@ -10446,6 +10501,18 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1504331455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1504331452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c03305ec46c77af4db37b7b64ddd2a29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DefenderView
 --- !u!1 &1517571993
 GameObject:
   m_ObjectHideFlags: 0
@@ -11382,6 +11449,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1626500378}
   - component: {fileID: 1626500379}
+  - component: {fileID: 1626500380}
   m_Layer: 5
   m_Name: DefenderSide
   m_TagString: Untagged
@@ -11441,6 +11509,18 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1626500380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1626500377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c03305ec46c77af4db37b7b64ddd2a29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DefenderView
 --- !u!1 &1634229547
 GameObject:
   m_ObjectHideFlags: 0
@@ -12233,6 +12313,9 @@ MonoBehaviour:
   deckSize: 40
   openingHandSize: 4
   dealInterval: 0.15
+  startingLife: 20
+  playerLife: {fileID: 419278455}
+  opponentLife: {fileID: 2016592909}
   startingMana: 1
   startingSpellMana: 0
   playerMana: {fileID: 1272817810}
@@ -12243,6 +12326,9 @@ MonoBehaviour:
   opponentBench: {fileID: 902069025}
   playerAttackerSide: {fileID: 151274305}
   opponentAttackerSide: {fileID: 2136052031}
+  playerDefenderSide: {fileID: 1504331455}
+  opponentDefenderSide: {fileID: 1626500380}
+  attackInterval: 0.6
   playerDomainSlot: {fileID: 793460101}
   opponentDomainSlot: {fileID: 902080101}
   actionButton: {fileID: 124239570}
@@ -13358,6 +13444,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1934619633}
+  - component: {fileID: 1934619634}
   m_Layer: 5
   m_Name: LifeCounter
   m_TagString: Untagged
@@ -13388,6 +13475,19 @@ RectTransform:
   m_AnchoredPosition: {x: -570, y: 468}
   m_SizeDelta: {x: 250, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1934619634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1934619632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36433e0acd8087d4192c64bf132d5358, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LifeView
+  lifeText: {fileID: 162238028}
 --- !u!1 &1943576682
 GameObject:
   m_ObjectHideFlags: 0
@@ -14383,6 +14483,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2016592908}
+  - component: {fileID: 2016592909}
   m_Layer: 5
   m_Name: LifeCounter
   m_TagString: Untagged
@@ -14413,6 +14514,19 @@ RectTransform:
   m_AnchoredPosition: {x: 556, y: 468}
   m_SizeDelta: {x: 250, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2016592909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2016592907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36433e0acd8087d4192c64bf132d5358, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LifeView
+  lifeText: {fileID: 1884979901}
 --- !u!1 &2054847013
 GameObject:
   m_ObjectHideFlags: 0
