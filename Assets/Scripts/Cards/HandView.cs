@@ -48,7 +48,7 @@ public class HandView : MonoBehaviour
     public event Action<int> CardDroppedOnField;
 
     /// <summary>Raised when the player right-clicks a face-up card from this hand, including after it has been played.</summary>
-    public event Action<CardData> CardRightClicked;
+    public event Action<HandCard> CardRightClicked;
 
     private void LateUpdate()
     {
@@ -67,7 +67,8 @@ public class HandView : MonoBehaviour
 
         HandCard added = Add(face, true);
         added.Id = id;
-        added.RightClicked += () => CardRightClicked?.Invoke(card);
+        added.Data = card;
+        added.RightClicked += () => CardRightClicked?.Invoke(added);
     }
 
     /// <summary>Adds a face-down card.</summary>
@@ -92,7 +93,8 @@ public class HandView : MonoBehaviour
         HandCard revealed = HandCard.Create(transform, CreateFace(card), hidden.transform.localPosition, false);
         revealed.transform.localRotation = hidden.transform.localRotation;
         revealed.transform.localScale = hidden.transform.localScale;
-        revealed.RightClicked += () => CardRightClicked?.Invoke(card);
+        revealed.Data = card;
+        revealed.RightClicked += () => CardRightClicked?.Invoke(revealed);
         Destroy(hidden.gameObject);
         return revealed;
     }

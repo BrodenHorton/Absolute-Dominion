@@ -6,8 +6,9 @@ using UnityEngine.EventSystems;
 /// One card in a hand. This object keeps its place in the fan while the card drawn inside it
 /// rises to be read. Both catch the pointer while the card is raised: the card so its whole
 /// face responds, and the resting place so the card never flickers by moving off the pointer.
-/// On the board the card stays in its slot. Only a playable card, or a creature that can attack, glows and can be dragged. It follows the pointer, and glides back to its
-/// place unless it is played. A card dropped on the field waits there for the server's answer. A right click reports the card, in the hand or on the board.
+/// On the board the card stays in its slot. Only a playable card, or a creature that can attack or defend, glows and can be dragged. It follows the pointer, and glides back to its
+/// place unless it is played. A card dropped on the field waits there for the server's answer.
+/// An attacker or defender that can return from the attack zone glows too, and is clicked instead of dragged. A right click reports the card, in the hand or on the board.
 /// </summary>
 public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler, IPointerExitHandler, IPointerClickHandler,
     IInitializePotentialDragHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
@@ -31,19 +32,30 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
     private bool isPointedAt;
     private Vector2 dragPosition;
     private bool isPlayable;
+    private bool isClickable;
+    private bool isDropTarget;
     private bool isOnBoard;
     private bool isDragged;
     private bool isReturning;
     private bool isWaiting; // Dropped on the field, until the server answers.
 
+    /// <summary>Raised when the player starts dragging this card.</summary>
+    public event Action<HandCard> DragStarted;
+
     /// <summary>Raised when the player lets go of this card after dragging it.</summary>
     public event Action<HandCard, PointerEventData> Dropped;
+
+    /// <summary>Raised when the player left-clicks this card while it is clickable.</summary>
+    public event Action<HandCard> Clicked;
 
     /// <summary>Raised when the player right-clicks this card, including after it has been played.</summary>
     public event Action RightClicked;
 
     /// <summary>The server's id for this card. Not set for face-down cards.</summary>
     public int Id { get; set; }
+
+    /// <summary>The card drawn here. Not set for face-down cards.</summary>
+    public CardData Data { get; set; }
 
     public bool IsPointedAt => isPointedAt;
     public Vector2 Size => visual.rect.size;
@@ -110,7 +122,43 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
     public void SetPlayable(bool playable)
     {
         isPlayable = playable;
-        if (glow != null) glow.SetShown(playable);
+        UpdateGlow();
+    }
+
+    /// <summary>Sets whether the card responds to left clicks, and glows to show it.</summary>
+    public void SetClickable(bool clickable)
+    {
+        isClickable = clickable;
+        UpdateGlow();
+    }
+
+    /// <summary>Glows to show that the card being dragged can be dropped on this one.</summary>
+    public void SetDropTarget(bool dropTarget)
+    {
+        isDropTarget = dropTarget;
+        UpdateGlow();
+    }
+
+    /// <summary>Shows a creature's current attack and health. Does nothing for other cards.</summary>
+    public void SetStats(int attack, int health) => ShowStats(visual, attack, health);
+
+    /// <summary>Shows this creature's current attack and health on another copy of the card. Does nothing for other cards.</summary>
+    public void CopyStatsTo(RectTransform face)
+    {
+        if (visual.TryGetComponent(out CreatureCardView shown)) ShowStats(face, shown.Attack, shown.Health);
+    }
+
+    private static void ShowStats(RectTransform face, int attack, int health)
+    {
+        if (!face.TryGetComponent(out CreatureCardView creature)) return;
+
+        creature.SetAttack(attack);
+        creature.SetHealth(health);
+    }
+
+    private void UpdateGlow()
+    {
+        if (glow != null) glow.SetShown(isPlayable || isClickable || isDropTarget);
     }
 
     // Other cards stay down while one is dragged across them. The move handler lets a card rise
@@ -123,7 +171,10 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button == PointerEventData.InputButton.Right && !isDragged) RightClicked?.Invoke();
+        if (isDragged) return;
+
+        if (eventData.button == PointerEventData.InputButton.Right) RightClicked?.Invoke();
+        else if (eventData.button == PointerEventData.InputButton.Left && isClickable) Clicked?.Invoke(this);
     }
 
     // Clearing the drag target stops the event system from ever starting the drag.
@@ -140,6 +191,7 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
         isPointedAt = false;
         isDragged = true;
         FollowPointer(eventData);
+        DragStarted?.Invoke(this);
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -187,15 +239,19 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
     /// <summary>
     /// Takes the card out of the hand and glides it from where it is now drawn into a slot on the
     /// board, sized to fit. It no longer rises, and responds only to right clicks until it is made
-    /// playable again. Clears everything listening for it to be dropped.
+    /// playable or clickable again. Clears everything listening for it to be dragged, dropped or left-clicked.
     /// </summary>
     public void MoveToSlot(RectTransform slot)
     {
+        DragStarted = null;
         Dropped = null;
+        Clicked = null;
         isWaiting = false;
         isReturning = false;
         isOnBoard = true;
         SetPlayable(false);
+        SetClickable(false);
+        SetDropTarget(false);
         foreach (var image in GetComponentsInChildren<UnityEngine.UI.Image>()) image.raycastTarget = false;
         GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
 
@@ -218,6 +274,9 @@ public class HandCard : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler
         float fit = Mathf.Min(slot.rect.width / Size.x, slot.rect.height / Size.y);
         SetRestingPose(Vector2.zero, 0f, 0f, fit);
     }
+
+    /// <summary>Glides a card on the board to a position relative to the slot it is in.</summary>
+    public void SetSlotOffset(Vector2 offset) => SetRestingPose(offset, 0f, 0f, restingScale);
 
     private void OnDisable()
     {

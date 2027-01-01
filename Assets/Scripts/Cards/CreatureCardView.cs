@@ -19,9 +19,23 @@ public class CreatureCardView : MonoBehaviour
     [SerializeField] private TMP_Text attackText;
     [SerializeField] private TMP_Text healthText;
 
+    [Header("Changed Stats")]
+    [SerializeField, Tooltip("Attack or health above the printed value.")]
+    private Color raisedStatColor = new Color(0.3f, 1f, 0.35f);
+    [SerializeField, Tooltip("Attack or health below the printed value.")]
+    private Color loweredStatColor = new Color(1f, 0.2f, 0.2f);
+
     private bool hasDisplayed;
+    private Color printedAttackColor;
+    private Color printedHealthColor;
 
     public CreatureCardData Data => data;
+
+    /// <summary>The attack shown on the card now, which can differ from the printed value.</summary>
+    public int Attack { get; private set; }
+
+    /// <summary>The health shown on the card now, which can differ from the printed value.</summary>
+    public int Health { get; private set; }
 
     private void Awake()
     {
@@ -38,6 +52,12 @@ public class CreatureCardView : MonoBehaviour
             return;
         }
 
+        if (!hasDisplayed)
+        {
+            printedAttackColor = attackText.color;
+            printedHealthColor = healthText.color;
+        }
+
         data = creature;
         hasDisplayed = true;
         nameText.text = creature.CreatureName;
@@ -51,9 +71,25 @@ public class CreatureCardView : MonoBehaviour
 
     public void SetManaCost(int value) => manaCostText.text = value.ToString();
 
-    public void SetAttack(int value) => attackText.text = value.ToString();
+    /// <summary>Shows the creature's current attack, in green or red when it is above or below the printed value.</summary>
+    public void SetAttack(int value)
+    {
+        Attack = value;
+        ShowStat(attackText, value, data.Attack, printedAttackColor);
+    }
 
-    public void SetHealth(int value) => healthText.text = value.ToString();
+    /// <summary>Shows the creature's current health, in green or red when it is above or below the printed value.</summary>
+    public void SetHealth(int value)
+    {
+        Health = value;
+        ShowStat(healthText, value, data.Health, printedHealthColor);
+    }
+
+    private void ShowStat(TMP_Text text, int value, int printedValue, Color printedColor)
+    {
+        text.text = value.ToString();
+        text.color = value > printedValue ? raisedStatColor : value < printedValue ? loweredStatColor : printedColor;
+    }
 
     // An Image with no sprite draws a white box, so hide it instead.
     private static void SetSprite(UnityEngine.UI.Image image, Sprite sprite)
